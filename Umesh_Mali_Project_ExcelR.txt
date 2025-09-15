@@ -1,0 +1,1955 @@
+Write a springboot app to develop BloggingApp(Miniproject3)
+
+---------------------------------------------------------------------------------------------------------------------------------------------------
+Required Files 
+ 
+
+1. pom.xml
+-----------------------
+(dependencies: spring web, spring data jpa, thymeleaf, mysql-connector, lombok, devtools, test)
+
+2. Starter class
+-----------------------
+(JavaRealTimeMiniProject3Application.java – @SpringBootApplication)
+
+3. application.properties
+-----------------------
+(DB configuration, Hibernate ddl-auto, JPA logging)
+
+4. Entity Classes
+-----------------------
+1.User.java (com.excelr.entity)
+2.Post.java (com.excelr.entity)
+3.Comment.java (com.excelr.entity)
+
+5. Repository Interfaces
+-----------------------
+1.UserRepository.java (com.excelr.repository)
+2.PostRepository.java (com.excelr.repository)
+3.CommentRepository.java (com.excelr.repository)
+
+6. Service Interfaces
+-----------------------
+1.UserService.java (com.excelr.service)
+2.PostService.java (com.excelr.service)
+3.CommentService.java (com.excelr.service)
+
+7. Service Implementations
+-----------------------
+1.UserServiceImpl.java (com.excelr.service)
+2.PostServiceImpl.java (com.excelr.service)
+3.CommentServiceImpl.java (com.excelr.service)
+
+8. Controller Classes
+-----------------------
+1.UserController.java (com.excelr.controller)
+2.PostController.java (com.excelr.controller)
+
+9. Templates (Thymeleaf HTML Pages inside src/main/resources/templates)
+--------------------------------------------------------------------------------------------
+1.index.html
+2.dashboard.html
+3.create_post.html
+4.edit_post.html
+5.view_post.html
+6.register.html
+7.login.html
+8.comments.html
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+pom.xml
+-----------------------
+
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.4.5</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.excelr</groupId>
+  <artifactId>JavaRealTimeMiniProject3</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <name>JavaRealTimeMiniProject3</name>
+  <description>Spring Boot Mini Project</description>
+
+  <properties>
+    <java.version>17</java.version>
+  </properties>
+
+  <dependencies>
+    <!-- Spring Boot dependencies -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-thymeleaf</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-devtools</artifactId>
+      <scope>runtime</scope>
+      <optional>true</optional>
+    </dependency>
+
+    <!-- MySQL driver -->
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- Lombok -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <optional>true</optional>
+    </dependency>
+
+    <!-- Testing -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Compiler plugin -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.11.0</version>
+        <configuration>
+          <source>${java.version}</source>
+          <target>${java.version}</target>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>1.18.30</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+
+      <!-- Spring Boot plugin -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+
+      <!-- Sonar plugin -->
+      <plugin>
+        <groupId>org.sonarsource.scanner.maven</groupId>
+        <artifactId>sonar-maven-plugin</artifactId>
+        <version>3.11.0.3922</version> <!-- Use latest compatible version -->
+      </plugin>
+    </plugins>
+  </build>
+</project>
+
+------------------------------------------------------------------------------------------------- 
+-------------------------------------------------------------------------------------------------- 
+Main Class
+----------------------------------------------
+----------------------------------------------
+
+
+package com.excelr;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class JavaRealTimeMiniProject3Application {
+
+	public static void main(String[] args) {
+		SpringApplication.run(JavaRealTimeMiniProject3Application.class, args);
+		
+		System.out.println("welcome");
+	}
+
+}
+
+------------------------------------------------------------------------------------------------- 
+-------------------------------------------------------------------------------------------------- 
+application.properties
+-----------------------
+spring.application.name=JavaRealTimeMiniProject3
+
+
+spring.datasource.url=jdbc:mysql://localhost:3306/umesh
+spring.datasource.username=root
+spring.datasource.password=4545
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# To print queries on console
+spring.jpa.show-sql=true
+
+# To create tables dynamically
+spring.jpa.hibernate.ddl-auto=update
+
+------------------------------------------------------------------------------------------------- 
+-------------------------------------------------------------------------------------------------- 
+Comment.java
+-----------------------
+package com.excelr.entity;
+
+import java.time.LocalDate;
+
+import org.hibernate.annotations.CreationTimestamp;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity
+@Table(name = "COMMENT_TBL")
+@Getter
+@Setter
+public class Comment {
+	
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
+	
+	private String name;
+	
+	private String email;
+	
+	@Lob
+	private String content;
+	
+	@CreationTimestamp
+	private LocalDate createdOn;
+	
+	@ManyToOne
+	@JoinColumn(name = "post_id")
+	private Post post;
+
+}
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+Post.java
+-----------------------
+package com.excelr.entity;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+
+@Entity
+@Table(name = "POST_TBL")
+@Getter
+@Setter
+public class Post {
+	
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
+	
+	private String title;
+	
+	private String description;
+	
+	@Lob
+	private String content;
+	
+	@CreationTimestamp
+	private LocalDate createdOn;
+	
+	@UpdateTimestamp
+	private LocalDate updatedOn;
+	
+	@ManyToOne
+	@JoinColumn(name="user_id")
+	private User user;
+	
+	@OneToMany(mappedBy = "post", cascade = CascadeType.REMOVE)
+	private List<Comment> comments;
+
+}
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+User.java
+-----------------------
+
+
+package com.excelr.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+
+
+@Entity
+@Table(name = "USER_TBL")
+@Getter
+@Setter
+public class User {
+	
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
+	
+	private String fname;
+	
+	private String lname;
+	
+	private String email;
+	
+	private String pwd;
+
+}
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+CommentRepository.java
+-----------------------
+
+package com.excelr.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.excelr.entity.Comment;
+import com.excelr.entity.Post;
+
+public interface CommentRepository extends JpaRepository<Comment, Integer>{
+	
+	public List<Comment> findByPost(Post post);
+	
+	List<Comment> findCommentsByPostId(Integer postId);
+
+}
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+
+PostRepository.java
+-----------------------
+
+package com.excelr.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.excelr.entity.Post;
+
+public interface PostRepository extends JpaRepository<Post, Integer> {
+	
+	public List<Post> findByUserId(Integer userId);
+	
+	List<Post> findByTitleContainingOrContentContaining(String title, String content);
+
+
+}
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+
+UserRepository.java
+-----------------------
+
+package com.excelr.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.excelr.entity.User;
+
+public interface UserRepository extends JpaRepository<User, Integer>{
+	
+	
+	public List<User> findByEmailAndPwd(String email, String pwd);
+	
+	public List<User> findByEmail(String email);
+
+}
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+
+CommentService.java
+-----------------------
+
+package com.excelr.service;
+
+import java.util.List;
+
+import com.excelr.entity.Comment;
+
+public interface CommentService {
+	
+	public Comment addComment(Comment comment);
+	
+    public List<Comment> getCommentsByPostId(Integer postId);
+
+	public List<Comment> getAllComments();
+
+}
+
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+CommentServiceImpl.java
+-----------------------
+
+package com.excelr.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.excelr.entity.Comment;
+import com.excelr.entity.Post;
+import com.excelr.repository.CommentRepository;
+import com.excelr.repository.PostRepository;
+
+@Service
+public class CommentServiceImpl implements CommentService {
+
+    @Autowired
+    private CommentRepository commentRepository;
+
+    @Autowired
+    private PostRepository postRepository;
+
+    // 1. Save new comment
+    @Override
+    public Comment addComment(Comment comment) {
+
+       
+        return commentRepository.save(comment); 
+    }
+    
+    public List<Comment> getAllComments() {
+        return commentRepository.findAll();
+    }
+
+
+    // 2. Get comments by postId
+    @Override
+    public List<Comment> getCommentsByPostId(Integer postId) {
+
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new RuntimeException("Post Not Found"));
+
+        return commentRepository.findByPost(post);
+    }
+}
+
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+PostService.java
+-----------------------
+
+
+package com.excelr.service;
+
+import java.util.List;
+
+import com.excelr.entity.Post;
+
+public interface PostService {
+	
+	public Post createPost(Post post);
+	
+    public List<Post> getAllPosts();
+    
+    public List<Post> getPostsByUserId(Integer userId);
+    
+    public Post getPostById(Integer id);
+    
+    public void deletePost(Integer id);
+
+	public List<Post> searchPosts(String query);
+
+
+
+}
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+
+PostServiceImpl.java
+-----------------------
+
+
+package com.excelr.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.excelr.entity.Post;
+import com.excelr.repository.PostRepository;
+
+@Service
+public class PostServiceImpl implements PostService {
+	
+	@Autowired
+	private PostRepository postRepository;
+
+	@Override
+	public Post createPost(Post post) {
+	    // Save the post to the database and return it
+	    return postRepository.save(post);
+	}
+
+
+	@Override
+	public List<Post> getAllPosts() {
+		
+		return postRepository.findAll();
+	}
+
+	@Override
+	public List<Post> getPostsByUserId(Integer userId) {
+		
+		 return postRepository.findByUserId(userId);
+	}
+
+	@Override
+	public Post getPostById(Integer id) {
+		
+		return postRepository.findById(id).orElse(null);
+
+	}
+
+	@Override
+	public void deletePost(Integer id) {
+		
+		 postRepository.deleteById(id);
+
+	}
+	
+	public List<Post> searchPosts(String query) {
+	    return postRepository.findByTitleContainingOrContentContaining(query, query);
+	}
+
+}
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+UserService.java
+-----------------------
+
+package com.excelr.service;
+
+import com.excelr.entity.User;
+
+public interface UserService {
+	
+	
+    public User registerUser(User user);
+	
+    public User loginUser(String email, String pwd);
+    
+    public boolean isEmailAlreadyRegistered(String email);  // New method
+    
+}
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+UserServiceImpl.java
+-----------------------
+
+
+package com.excelr.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.excelr.entity.User;
+import com.excelr.repository.UserRepository;
+
+@Service
+public class UserServiceImpl implements UserService {
+	
+	@Autowired
+	private UserRepository userRepository;
+
+	@Override
+	public User registerUser(User user) {
+		return userRepository.save(user);
+	}
+
+	@Override
+	public User loginUser(String email, String pwd) {
+		List<User> users = userRepository.findByEmailAndPwd(email, pwd);
+		return users.isEmpty() ? null : users.get(0);  // Avoid exception
+	}
+
+	@Override
+	public boolean isEmailAlreadyRegistered(String email) {
+	    return !userRepository.findByEmail(email).isEmpty();
+	}
+}
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+PostController.java
+-----------------------
+
+package com.excelr.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.excelr.entity.Comment;
+import com.excelr.entity.Post;
+import com.excelr.entity.User;
+import com.excelr.repository.CommentRepository;
+import com.excelr.service.CommentService;
+import com.excelr.service.PostService;
+
+import jakarta.servlet.http.HttpSession;
+
+@Controller
+public class PostController {
+	
+	@Autowired
+    private PostService postService;
+
+    @Autowired
+    private CommentService commentService;
+    
+    @Autowired
+    private HttpSession session;
+    
+    @Autowired
+    private CommentRepository commentRepository;
+
+    @GetMapping("/")
+    public String index(Model model) {
+        model.addAttribute("posts", postService.getAllPosts());
+        return "index";
+    }
+
+    @GetMapping("/dashboard")
+    public String dashboard(HttpSession session, Model model) {
+        User user = (User) session.getAttribute("user");
+        if (user != null) {
+            model.addAttribute("posts", postService.getPostsByUserId(user.getId()));
+            return "dashboard";
+        }
+        return "redirect:/login";
+    }
+
+    @GetMapping("/create")
+    public String createPostPage(Model model) {
+        model.addAttribute("post", new Post());
+        return "create_post";
+    }
+
+    @PostMapping("/create")
+    public String createPost(@Validated @ModelAttribute Post post, HttpSession session, BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("errorMessage", "Please correct the errors below.");
+            return "create_post";
+        }
+
+        //  FIX: Set the logged-in user to the post
+        User user = (User) session.getAttribute("user");
+        if (user == null) return "redirect:/login";
+        post.setUser(user);
+
+        postService.createPost(post);
+                
+        return "redirect:/dashboard";
+    }
+
+
+    @GetMapping("/view/{id}")
+    public String viewPost(@PathVariable Integer id, Model model) {
+        Post post = postService.getPostById(id);
+
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        List<Comment> comments = commentService.getCommentsByPostId(id); // Fix here
+        model.addAttribute("post", post);
+        model.addAttribute("comments", comments);
+        model.addAttribute("user", user);
+        model.addAttribute("commentObj", new Comment());
+
+        return "view_post";
+    }
+
+
+    @PostMapping("/comment/{postId}")
+    public String addComment(@PathVariable Integer postId, @ModelAttribute Comment comment) {
+    	User currentUser = (User) session.getAttribute("user");
+
+        // Get the post by ID
+        Post post = postService.getPostById(postId);
+
+        // Check if the current user is the author of the post
+        if (currentUser != null && currentUser.getId().equals(post.getUser().getId())) {
+            // If the user is the author of the post, don't allow commenting
+            return "redirect:/view/" + postId + "?error=cannot_comment_on_own_post";
+        }
+
+        // Otherwise, proceed with commenting
+        comment.setPost(post);
+        commentService.addComment(comment);
+        return "redirect:/view/" + postId;
+    }
+    
+    @GetMapping("/search")
+    public String searchPosts(@RequestParam("query") String query, Model model) {
+        List<Post> posts = postService.searchPosts(query);  // You will need to implement searchPosts method in your PostService
+        model.addAttribute("posts", posts);
+        model.addAttribute("query", query);  // Passing the query back to the view
+        return "index";  // Returning to the index view
+    }
+    
+    @GetMapping("/edit/{id}")
+    public String editPost(@PathVariable Integer id, Model model) {
+        Post post = postService.getPostById(id);  // Retrieve the post by ID
+
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/login";  // Ensure the user is logged in
+        }
+
+        // Check if the logged-in user is the author of the post
+        if (post == null || !post.getUser().getId().equals(user.getId())) {
+            return "redirect:/dashboard";  // Redirect to the dashboard if the post doesn't exist or if it's not the logged-in user's post
+        }
+
+        model.addAttribute("post", post);  // Add the post to the model for the edit form
+        return "edit_post";  // Return the "edit_post" view
+    }
+
+    @PostMapping("/edit/{id}")
+    public String updatePost(@PathVariable Integer id, @ModelAttribute Post post, HttpSession session) {
+        Post existingPost = postService.getPostById(id);
+
+        User user = (User) session.getAttribute("user");
+        if (user == null || existingPost == null || !existingPost.getUser().getId().equals(user.getId())) {
+            return "redirect:/dashboard";  // Ensure the user is logged in and authorized to edit the post
+        }
+
+        // Update the post with the new data
+        existingPost.setTitle(post.getTitle());
+        existingPost.setDescription(post.getDescription());
+        existingPost.setContent(post.getContent());
+
+        postService.createPost(existingPost);  // Save the updated post
+
+        return "redirect:/dashboard";  // Redirect to the dashboard after updating
+        
+    }
+    
+    @GetMapping("/comments")
+    public String viewUserComments(HttpSession session, Model model) {
+        User loggedInUser = (User) session.getAttribute("user");
+
+        if (loggedInUser == null) {
+            return "redirect:/login";
+        }
+
+        List<Comment> comments = commentRepository.findCommentsByPostId(loggedInUser.getId());
+        model.addAttribute("comments", comments);
+
+        return "comments"; // Thymeleaf template name
+    }
+    
+    
+
+    @GetMapping("/posts/new")
+    public String showNewPostForm(Model model) {
+        model.addAttribute("post", new Post());
+        return "create_post"; // or use new_post.html if you're using a different view
+    }
+    @GetMapping("/posts")
+    public String showAllPosts(HttpSession session, Model model) {
+        List<Post> posts = postService.getAllPosts();
+        User currentUser = (User) session.getAttribute("user");
+
+        model.addAttribute("posts", posts);
+        model.addAttribute("user", currentUser); //  Add current user to model
+        return "index";  // or your posts listing view
+    }
+
+
+
+
+    @GetMapping("/delete/{id}")
+    public String deletePost(@PathVariable Integer id) {
+        postService.deletePost(id);
+        return "redirect:/dashboard";
+    }
+
+}
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+
+UserController.java
+-----------------------
+
+package com.excelr.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.excelr.entity.User;
+import com.excelr.service.PostService;
+import com.excelr.service.UserService;
+
+import jakarta.servlet.http.HttpSession;
+
+@Controller
+public class UserController {
+	
+	
+	 @Autowired
+	    private UserService userService;
+	 
+	 @Autowired
+	 private PostService postService;
+
+	    @GetMapping("/register")
+	    public String showRegisterPage(Model model) {
+	        model.addAttribute("user", new User());
+	        return "register";
+	    }
+
+	    
+	    @PostMapping("/register")
+	    public String registerUser(@ModelAttribute("user") User user, Model model) {
+	        if (userService.isEmailAlreadyRegistered(user.getEmail())) {
+	            model.addAttribute("error", "Email is already registered. Please login.");
+	            return "register";  // Return back to registration page with error
+	        }
+
+	        userService.registerUser(user);
+	        return "redirect:/login";
+	    }
+
+
+	    @GetMapping("/login")
+	    public String index(Model model) {
+	    	model.addAttribute("user", new User());
+	        return "login";
+	    }
+	    @PostMapping("/login")
+	    public String loginUser(@RequestParam String email, @RequestParam String pwd, HttpSession session, Model model) {
+	        User user = userService.loginUser(email, pwd);
+	        if (user != null) {
+	            session.setAttribute("user", user);
+	            return "redirect:/dashboard";
+	        } else {
+	            model.addAttribute("error", "Invalid Email or Password");
+	            return "login";
+	        }
+	    }
+
+	    @GetMapping("/logout")
+	    public String logoutUser(HttpSession session) {
+	        session.invalidate();
+	        return "redirect:/login";
+	    }
+	}
+
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+comments.html
+-----------------------
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>List of Comments</title>
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+	
+	<style>
+	.navbar {
+            background-color: #222;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        h1 {
+            color: #333;
+        }
+	</style>
+	</head>
+<body>
+    <div class="container">
+	<nav class="navbar navbar-dark bg-dark" style="padding-left: 30px; padding-right: 30px;">
+	
+    <div class="d-flex align-items-center flex-wrap">
+        <a class="navbar-brand me-3" href="#" style="font-size: 20px;">Bhavadeesh  sir </a>
+        <a href="/posts" class="text-white text-decoration-none me-3">Posts</a>
+        <a href="/posts/new" class="text-white text-decoration-none me-3">New Post</a>
+        <a href="/comments" class="text-white text-decoration-none me-3">Comments</a>
+        <a href="/logout" class="text-white text-decoration-none">Logout</a>
+    </div>
+
+</nav>
+
+</div>
+	
+	
+	
+	
+	<div class="container mt-4">
+		<h2>List of Comments</h2>
+
+		<table class="table table-bordered table-striped mt-3">
+			<thead class="table-dark">
+				<tr>
+					<th>#</th>
+					<th>Email</th>
+					<th>Comment</th>
+					<th>Created Date</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- If comments list is empty -->
+				<tr th:if="${#lists.isEmpty(comments)}">
+					<td colspan="5" class="text-center">No comments available.</td>
+				</tr>
+
+				<!-- Loop through comments dynamically -->
+				<tr th:each="comment, stat : ${comments}">
+					<td th:text="${stat.count}"></td>
+					<td th:text="${comment.email}"></td>
+					<td th:text="${comment.content}"></td>
+					<td
+						th:text="${#temporals.format(comment.createdOn, 'dd MMM yyyy')}"></td>
+
+					<td><a th:href="@{/comments/delete/{id}(id=${comment.id})}"
+						class="btn btn-danger btn-sm"
+						onclick="return confirm('Are you sure you want to delete this comment?');">
+							Delete </a></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+</body>
+</html>
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+
+create_post.html
+-----------------------
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Post</title>
+
+    <!-- CKEditor 5 CDN -->
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fff;
+            padding: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        form {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 700px;
+            margin: auto;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 4px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Create Post</h2>
+
+    <!-- Form starts here -->
+    <form th:action="@{/create}" th:object="${post}" method="post" id="createPostForm">
+        <label for="title">Title</label>
+        <input type="text" id="title" th:field="*{title}" placeholder="Enter post title" required />
+
+        <label for="description">Short Description</label>
+        <input type="text" id="description" th:field="*{description}" placeholder="Enter post short description" required />
+
+        <label for="content">Content</label>
+        <!-- Remove required from textarea -->
+        <textarea id="content" th:field="*{content}" placeholder="Enter post content"></textarea>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <div class="back-link">
+        <a th:href="@{/dashboard}">Back to Dashboard</a>
+    </div>
+
+    <script>
+        let editorInstance;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            ClassicEditor
+                .create(document.querySelector('#content'))
+                .then(editor => {
+                    editorInstance = editor;
+                })
+                .catch(error => {
+                    console.error("CKEditor initialization failed:", error);
+                });
+
+            document.getElementById('createPostForm').addEventListener('submit', function (e) {
+                if (editorInstance) {
+                    const contentData = editorInstance.getData().trim();
+                    if (!contentData) {
+                        alert("Content is required.");
+                        e.preventDefault(); // Stop form submission
+                        return;
+                    }
+                    document.querySelector('#content').value = contentData;
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+dashboard.html
+-----------------------
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            padding: 30px;
+        }
+
+        .navbar {
+            background-color: #222;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #333;
+            color: white;
+        }
+
+        .btn {
+            padding: 5px 10px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        .btn-edit {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .search-container {
+            margin-top: 10px;
+        }
+
+        .search-container input[type="text"] {
+            padding: 6px;
+            width: 300px;
+        }
+
+        .search-container button {
+            padding: 6px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="#">Excelr Edtech Pvt Ltd</a>
+        <a href="/dashboard">Posts</a>
+        <a href="/create">New Post</a>
+        <a href="/comments">Comments</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <h1>List of Blog Posts</h1>
+
+    <div class="search-container">
+        <form th:action="@{/search}" method="get">
+            <input type="text" name="query" placeholder="Search by title..." />
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Post Title</th>
+                <th>Post Short Description</th>
+                <th>Post Created On</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="post, iterStat : ${posts}">
+                <td th:text="${iterStat.index + 1}">1</td>
+                <td th:text="${post.title}">Post Title</td>
+                <td th:text="${post.description}">Short description</td>
+                <td th:text="${#temporals.format(post.createdOn, 'dd MMM yyyy')}">02 May 2023</td>
+                <td>
+                    <a th:href="@{/edit/{id}(id=${post.id})}" class="btn btn-edit">Edit</a>
+                    <a th:href="@{/delete/{id}(id=${post.id})}" class="btn btn-delete">Delete</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+</html>
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+edit_post.html
+-----------------------
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Post</title>
+
+    <!-- CKEditor 5 CDN -->
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fff;
+            padding: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        form {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 700px;
+            margin: auto;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 4px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Edit Post</h2>
+
+    <!-- Form for editing post -->
+    <form th:action="@{/edit/{id}(id=${post.id})}" th:object="${post}" method="post" id="editPostForm">
+        <label for="title">Title</label>
+        <input type="text" id="title" th:field="*{title}" placeholder="Enter post title" required />
+
+        <label for="description">Short Description</label>
+        <input type="text" id="description" th:field="*{description}" placeholder="Enter post short description" required />
+
+        <label for="content">Content</label>
+        <textarea id="content" th:field="*{content}" placeholder="Enter post content"></textarea>
+
+        <button type="submit">Update Post</button>
+    </form>
+
+    <div class="back-link">
+        <a th:href="@{/dashboard}">Back to Dashboard</a>
+    </div>
+
+    <script>
+        let editorInstance;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            ClassicEditor
+                .create(document.querySelector('#content'))
+                .then(editor => {
+                    editorInstance = editor;
+                })
+                .catch(error => {
+                    console.error("CKEditor initialization failed:", error);
+                });
+
+            document.getElementById('editPostForm').addEventListener('submit', function (e) {
+                if (editorInstance) {
+                    const contentData = editorInstance.getData().trim();
+                    if (!contentData) {
+                        alert("Content is required.");
+                        e.preventDefault(); // Stop form submission
+                        return;
+                    }
+                    document.querySelector('#content').value = contentData;
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+index.html
+-----------------------
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ExcelR Blog App</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background-color: #111;
+        }
+        .navbar a, .navbar-brand {
+            color: white !important;
+        }
+        .card {
+            margin-bottom: 20px;
+        }
+        .search-box {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 0 3px rgba(0,0,0,0.1);
+        }
+        .footer {
+            background-color: #111;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .footer a {
+            color: #00f;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #111;">
+        <a class="navbar-brand" href="#">ExcelR Blog App</a>
+        <div class="navbar-nav">
+            <a class="nav-link ml-3" th:href="@{/dashboard}">Home</a>
+            <a class="nav-link ml-3" th:href="@{/register}">Register</a>
+            <a class="nav-link ml-3" th:href="@{/login}">Login</a>
+        </div>
+    </nav>
+</div>
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Blog Posts List -->
+        <div class="col-md-9">
+            <div th:each="post : ${posts}">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>
+                            <a th:href="@{'/view/' + ${post.id}}" class="text-primary" th:text="${post.title}">Post Title</a>
+                        </h5>
+                        <small class="text-muted" th:text="${#temporals.format(post.createdOn, 'dd MMM yyyy')}">Date</small>
+                        <p>
+                            <span th:utext="${#strings.abbreviate(post.content, 100)}">Post content...</span>
+                            <a th:href="@{'/view/' + ${post.id}}">Read more</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Form -->
+        <div class="col-md-3">
+            <div class="search-box">
+                <h5>Blog Search</h5>
+                <form th:action="@{/search}" method="get">
+                    <input type="text" name="query" class="form-control mb-2" placeholder="Search blogs..." th:value="${query}">
+                    <button type="submit" class="btn btn-primary btn-block">Search</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="footer">
+        Copyright © 2023 <a href="#">ExcelR</a>. All rights reserved.
+    </div>
+</div>
+
+</body>
+</html>
+
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+login.html
+-----------------------
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f9f9f9;
+        }
+
+        /* NAVIGATION */
+        nav {
+            background-color: #007bff;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+        }
+
+        nav .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        nav .search input[type="text"] {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        h2 {
+            color: #333;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        form {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 400px;
+            margin: 30px auto;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .link a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .link a:hover {
+            text-decoration: underline;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+   
+    <!-- Login Form -->
+    <h2>Login</h2>
+
+    <form th:action="@{/login}" method="post">
+        <label for="email">Email:</label>
+        <input type="email" name="email" id="email" required />
+
+        <label for="pwd">Password:</label>
+        <input type="password" name="pwd" id="pwd" required />
+
+        <div style="text-align: center;">
+            <button type="submit">Login</button>
+        </div>
+    </form>
+
+    <!-- Error message -->
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <!-- Register link -->
+    <div class="link">
+        <p>Don't have an account? <a th:href="@{/register}">Register here</a></p>
+    </div>
+
+</body>
+</html>
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+
+register.html
+-----------------------
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Registration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            background-color: #f9f9f9;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        form {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 400px;
+            margin: auto;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .link a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h2 style="text-align: center;">Registration</h2>
+
+    <form th:action="@{/register}" th:object="${user}" method="post">
+        <label>First Name:</label>
+        <input type="text" th:field="*{fname}" required />
+
+        <label>Last Name:</label>
+        <input type="text" th:field="*{lname}" required />
+
+        <label>Email:</label>
+        <input type="email" th:field="*{email}" required />
+        
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        
+
+        <label>Password:</label>
+        <input type="password" th:field="*{pwd}" required />
+
+        <div style="text-align: center;">
+            <button type="submit">Register</button>
+        </div>
+    </form>
+
+    <div class="link">
+        Already registered? <a href="/login">Login</a>
+    </div>
+</body>
+</html>
+
+
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+
+view_post.html
+-----------------------
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${post.title}">ExcelR Blog App</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background-color: #111;
+        }
+        .navbar a, .navbar-brand {
+            color: white !important;
+        }
+        .search-box {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 0 3px rgba(0,0,0,0.1);
+        }
+        .footer {
+            background-color: #111;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .footer a {
+            color: #00f;
+        }
+        .comment {
+            margin-bottom: 20px;
+        }
+        .comment strong {
+            color: #007bff;
+        }
+        form {
+            margin-top: 30px;
+            background-color: #fdfdfd;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.05);
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        button {
+            margin-top: 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="#">ExcelR Blog App</a>
+        <div class="navbar-nav">
+            <a class="nav-link" th:href="@{/dashboard}">Home</a>
+            <a class="nav-link" th:href="@{/register}">Register</a>
+            <a class="nav-link" th:href="@{/login}">Login</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="container mt-4">
+    <div class="row">
+        <!-- Left: Post + Comments -->
+        <div class="col-md-9">
+            <h1 th:text="${post.title}">Post Title</h1>
+            <p th:text="${post.content}">Post Content</p>
+
+            <hr>
+            <h3>Comments</h3>
+            <div th:each="comment : ${comments}" class="comment">
+                <strong th:text="${comment.name}">User</strong> says:
+                <p th:text="${comment.content}">Comment Content</p>
+            </div>
+
+            <!-- Add Comment Form -->
+            <div th:if="${user != null and user.id != post.user.id}">
+                <h4>Add a Comment</h4>
+                <form th:action="@{/comment/{postId}(postId=${post.id})}" th:object="${commentObj}" method="post">
+                    <label>Name:</label>
+                    <input type="text" th:field="*{name}" required />
+
+                    <label>Email:</label>
+                    <input type="email" th:field="*{email}" required />
+
+                    <label>Comment:</label>
+                    <textarea th:field="*{content}" required></textarea>
+
+                    <button type="submit">Submit</button>
+                </form>
+            </div>
+
+            <!-- Author can't comment -->
+            <div th:if="${user != null and user.id == post.user.id}">
+                <p>You cannot comment on your own post.</p>
+            </div>
+        </div>
+
+        <!-- Right: Search Box -->
+        <div class="col-md-3">
+            <div class="search-box">
+                <h5>Blog Search</h5>
+                <form th:action="@{/search}" method="get">
+                    <input type="text" name="query" class="form-control mb-2" placeholder="Search blogs..." th:value="${query}">
+                    <button type="submit" class="btn btn-primary btn-block">Search</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    <div class="container">
+        Copyright © 2023 <a href="#">ExcelR</a>. All rights reserved.
+    </div>
+</div>
+
+</body>
+</html>
+
+
+--------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------
+
